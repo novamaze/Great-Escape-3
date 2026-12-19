@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE GREAT ESCAPE | RANKING</title>
+<style>
+:root {
+  --bg:#101113;
+  --panel:#1b1d21;
+  --line:#34373d;
+  --red:#bd3038;
+  --text:#f3f1ed;
+  --muted:#92959c;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Malgun Gothic",sans-serif;
+  min-height:100vh;
+}
+button {font:inherit;cursor:pointer}
+header {
+  padding:30px 18px 22px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow {
+  color:var(--red);
+  font-size:11px;
+  letter-spacing:4px;
+  font-weight:bold;
+}
+h1 {
+  font-size:clamp(27px,5vw,43px);
+  letter-spacing:2px;
+  margin:12px 0 5px;
+}
+.subtitle {color:var(--muted);font-size:12px;letter-spacing:2px}
+main {width:min(680px,92%);margin:35px auto 70px}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:23px;
+}
+.topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:15px;
+}
+.section-label {
+  font-size:11px;
+  color:var(--red);
+  letter-spacing:2px;
+  font-weight:bold;
+}
+.muted {color:var(--muted);font-size:12px}
+.progress {
+  height:4px;
+  background:#34373d;
+  border-radius:5px;
+  overflow:hidden;
+  margin:12px 0 24px;
+}
+#progressBar {
+  height:100%;width:0;
+  background:var(--red);
+  transition:width .2s;
+}
+.question {
+  text-align:center;
+  font-size:19px;
+  font-weight:bold;
+  margin:22px 0;
+}
+.cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.choice {
+  background:#24272c;
+  color:var(--text);
+  border:1px solid #454951;
+  border-radius:10px;
+  min-height:175px;
+  padding:20px 12px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:13px;
+  transition:.15s;
+}
+.choice:hover {
+  border-color:var(--red);
+  background:#302326;
+  transform:translateY(-2px);
+}
+.choice .name {font-size:clamp(17px,3vw,23px);font-weight:bold;word-break:keep-all}
+.choice .season {font-size:11px;color:var(--muted)}
+.tie {
+  display:block;
+  width:100%;
+  margin-top:13px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:#d0d0d0;
+  background:transparent;
+}
+.tie:hover {border-color:var(--red);color:white}
+.actions {
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+.secondary {
+  flex:1;
+  padding:12px;
+  background:transparent;
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+.secondary:hover {color:white;border-color:#777}
+.hidden {display:none!important}
+.center {text-align:center}
+.big {font-size:34px;font-weight:bold;margin:15px 0}
+.primary {
+  background:var(--red);
+  color:white;
+  border:0;
+  border-radius:8px;
+  padding:14px 22px;
+  font-weight:bold;
+}
+.primary:hover {background:#d4424b}
+.result-row {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 8px;
+  border-bottom:1px solid var(--line);
+}
+.rank {
+  width:34px;
+  color:var(--red);
+  font-weight:bold;
+  font-size:17px;
+}
+.result-name {font-weight:bold;flex:1}
+.result-season {font-size:11px;color:var(--muted)}
+.result-row:first-child .rank {color:#e8c56b}
+.result-row:nth-child(2) .rank {color:#b9c0ca}
+.result-row:nth-child(3) .rank {color:#bd8761}
+footer {
+  text-align:center;
+  color:#656970;
+  font-size:10px;
+  letter-spacing:2px;
+  padding:20px;
+}
+@media(max-width:430px) {
+  .panel {padding:16px}
+  .choice {min-height:150px;padding:12px 6px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">THE GREAT ESCAPE</div>
+  <h1>EPISODE RANKING</h1>
+</header>
+
+<main>
+  <section id="intro" class="panel center">
+    <div class="big">27 EPISODES</div>
+    <button class="primary" onclick="startSort()">START</button>
+    <div class="actions">
+      <button class="secondary" onclick="resumeSort()">이어서 하기</button>
+      <button class="secondary" onclick="showResults()">순위 확인</button>
+    </div>
+  </section>
+
+  <section id="sorting" class="panel hidden">
+    <div class="topline">
+      <span class="muted" id="count">0 / 27</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="cards">
+      <button class="choice" id="left" onclick="choose('current')"></button>
+      <button class="choice" id="right" onclick="choose('other')"></button>
+    </div>
+    <button class="tie" onclick="choose('tie')">동점</button>
+    <div class="actions">
+      <button class="secondary" onclick="goHome()">처음 화면</button>
+      <button class="secondary" onclick="showResults()">현재 순위 보기</button>
+    </div>
+    <p class="muted center">선택 결과는 자동으로 저장됩니다.</p>
+  </section>
+
+  <section id="results" class="panel hidden">
+    <div class="center">
+      <div class="section-label">FINAL CLASSIFICATION</div>
+      <div class="big">YOUR TOP RANKING</div>
+      <p class="muted" id="resultInfo"></p>
+    </div>
+    <div id="rankingList"></div>
+    <div class="actions">
+      <button class="secondary" onclick="goHome()">처음 화면</button>
+      <button class="secondary" onclick="resumeSort()">계속하기</button>
+      <button class="primary" onclick="restart()">다시 시작</button>
+    </div>
+  </section>
+</main>
+<footer>@tiro0o0</footer>
+
+<script>
+const episodes = [
+  ["사설도박장","시즌 1"],
+  ["폐병원","시즌 1"],
+  ["유전자 은행","시즌 1"],
+  ["악령감옥","시즌 1"],
+  ["벙커","시즌 1"],
+  ["태양여고","시즌 1"],
+  ["미래대학교","시즌 2"],
+  ["부암동 저택","시즌 2"],
+  ["무간교도소","시즌 2"],
+  ["희망연구소","시즌 2"],
+  ["조마테오 정신병원","시즌 2"],
+  ["살인감옥","시즌 2"],
+  ["타임머신 연구실","시즌 3"],
+  ["좀비공장","시즌 3"],
+  ["어둠의 별장","시즌 3"],
+  ["아차랜드","시즌 3"],
+  ["빵공장","시즌 3"],
+  ["백 투 더 경성","시즌 3"],
+  ["백 투 더 아한","시즌 4"],
+  ["럭키랜드","시즌 4"],
+  ["적송교도소","시즌 4"],
+  ["크레이지하우스","시즌 4"],
+  ["제3공업단지","시즌 4"],
+  ["하늘에 쉼터","시즌 4"],
+  ["인형 괴담","도시괴담"],
+  ["고액알바 괴담","도시괴담"],
+  ["학교 괴담","도시괴담"]
+];
+
+const KEY = "greatEscapeRanking_v1";
+let state = null;
+
+function shuffle(array) {
+  const a = [...array];
+  for (let i=a.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function save() {
+  localStorage.setItem(KEY,JSON.stringify(state));
+}
+
+function load() {
+  try {
+    return JSON.parse(localStorage.getItem(KEY));
+  } catch(e) {
+    return null;
+  }
+}
+
+function startSort() {
+  state = {
+    sorted: [],
+    remaining: shuffle(episodes.map((e,i)=>i)),
+    current: null,
+    low: 0,
+    high: 0,
+    mid: 0,
+    comparisons: 0,
+    complete: false
+  };
+  nextItem();
+  save();
+  show("sorting");
+  render();
+}
+
+function resumeSort() {
+  const saved=load();
+  if (!saved) {
+    startSort();
+    return;
+  }
+  state=saved;
+  if(state.complete) {
+    showResults();
+    return;
+  }
+  show("sorting");
+  render();
+}
+
+function nextItem() {
+  if(state.remaining.length===0) {
+    state.complete=true;
+    state.current=null;
+    save();
+    showResults();
+    return;
+  }
+  state.current=state.remaining.shift();
+  state.low=0;
+  state.high=state.sorted.length;
+  if(state.low===state.high) insertCurrent();
+  else updateMid();
+}
+
+function updateMid() {
+  state.mid=Math.floor((state.low+state.high)/2);
+  save();
+}
+
+function choose(answer) {
+  if(!state || state.complete) return;
+
+  state.comparisons++;
+
+  if(answer==="current") {
+    state.high=state.mid;
+  } else {
+    state.low=state.mid+1;
+  }
+
+  if(state.low>=state.high) {
+    insertCurrent();
+  } else {
+    updateMid();
+  }
+
+  save();
+  render();
+}
+
+function insertCurrent() {
+  state.sorted.splice(state.low,0,state.current);
+  state.current=null;
+  if(state.remaining.length===0) {
+    state.complete=true;
+    save();
+    showResults();
+  } else {
+    nextItem();
+  }
+}
+
+function render() {
+  if(!state || state.complete) return;
+
+  const a=episodes[state.current];
+  const b=episodes[state.sorted[state.mid]];
+
+  document.getElementById("left").innerHTML=`
+    <span class="name">${a[0]}</span>
+    <span class="season">${a[1]}</span>`;
+
+  document.getElementById("right").innerHTML=`
+    <span class="name">${b[0]}</span>
+    <span class="season">${b[1]}</span>`;
+
+  document.getElementById("count").textContent=
+    `${state.sorted.length} / ${episodes.length} 정렬 완료 · ${state.comparisons}회 비교`;
+
+  document.getElementById("progressBar").style.width=
+    `${state.sorted.length/episodes.length*100}%`;
+}
+
+function showResults() {
+  const saved=state || load();
+  if(!saved || saved.sorted.length===0) {
+    alert("아직 비교 기록이 없습니다.");
+    return;
+  }
+  state=saved;
+  const list=document.getElementById("rankingList");
+  list.innerHTML="";
+  state.sorted.forEach((id,i)=>{
+    const e=episodes[id];
+    const row=document.createElement("div");
+    row.className="result-row";
+    const rank=document.createElement("span");
+    rank.className="rank";
+    rank.textContent=String(i+1).padStart(2,"0");
+    const name=document.createElement("span");
+    name.className="result-name";
+    name.textContent=e[0];
+    const season=document.createElement("span");
+    season.className="result-season";
+    season.textContent=e[1];
+    row.append(rank,name,season);
+    list.appendChild(row);
+  });
+  document.getElementById("resultInfo").textContent=
+    saved.complete
+      ? `총 ${episodes.length}개 테마 · ${saved.comparisons}회 비교`
+      : `진행 중 · ${saved.sorted.length}개 정렬 완료`;
+  show("results");
+}
+
+function restart() {
+  if(confirm("저장된 비교 결과를 지우고 처음부터 다시 시작할까요?")) {
+    localStorage.removeItem(KEY);
+    startSort();
+  }
+}
+
+function goHome() {
+  show("intro");
+}
+
+function show(id) {
+  ["intro","sorting","results"].forEach(x=>
+    document.getElementById(x).classList.toggle("hidden",x!==id)
+  );
+}
+
+if(load()) {
+  // 기존 진행 상황이 있으면 시작 화면에서 이어하기 제공
+}
+</script>
+</body>
+</html>
